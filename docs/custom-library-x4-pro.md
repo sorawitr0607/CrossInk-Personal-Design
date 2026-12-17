@@ -1,8 +1,8 @@
-# Custom Library for CrossInk 1.6.1 / X4 Pro
+# Custom Library for CrossInk 2.0.0 / X4 Pro
 
-This is a personal modification of CrossInk, based on the official `v1.6.1`
-commit `9914146eeae7b46b300f475a16c32426fc02ec1f`. The FreeInk SDK remains at
-`699370183fa3a0e33c9cb83a36f701bbb6022095`.
+This is a personal modification of CrossInk, based on the official `v2.0.0`
+commit `d53849e1c620b7d600d9fe02b544fdf1534d4f51`. The FreeInk SDK remains at
+`f7fa9b6871192ea27d8aa37a03beaa749462c3ab`.
 
 Only the Library interface, its navigation, and Library preference storage are
 changed. Home, reading, reading statistics, transfer, and the existing Files
@@ -109,15 +109,15 @@ PSRAM is preferred and allocation failure falls back to fixed cover pages.
 
 The `Custom Library for X4 Pro` GitHub Actions workflow uses Ubuntu 24.04 and
 Python 3.12. It runs on the
-`feat/library-collections-x4-pro` branch or by manual dispatch. It checks the
+`feat/library-collections-x4-pro` and `chore/merge-upstream-v2.0.0` branches or by manual dispatch. It checks the
 base and SDK, applies clang-format 21 to changed C++ files, runs native tests and
 cppcheck, checks the shared code with a C3 build, then builds `x4-pro` and the
 native X4 Pro simulator. Simulator checks use generated books in a temporary
 card and capture actual one-bit Library output; no personal books are included.
 
-Successful runs provide the `crossink-1.6.1-library.7-x4-pro` artifact containing:
+Successful runs provide the `crossink-2.0.0-library.8-x4-pro` artifact containing:
 
-- `firmware-x4-pro-v1.6.1-library.7.bin`: the X4 Pro application image.
+- `firmware-x4-pro-v2.0.0-library.8.bin`: the X4 Pro application image.
 - `SHA256SUMS.txt` and `manifest.json`: integrity and build provenance.
 - `source.patch`: the exact patch against the pinned base, including formatting
   applied during the build.

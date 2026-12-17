@@ -10,9 +10,9 @@ import subprocess
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "9914146eeae7b46b300f475a16c32426fc02ec1f"
-SDK = "699370183fa3a0e33c9cb83a36f701bbb6022095"
-NAME = "firmware-x4-pro-v1.6.1-library.7.bin"
+BASE = "d53849e1c620b7d600d9fe02b544fdf1534d4f51"
+SDK = "f7fa9b6871192ea27d8aa37a03beaa749462c3ab"
+NAME = "firmware-x4-pro-v2.0.0-library.8.bin"
 
 
 def git(*args: str) -> str:
@@ -39,8 +39,8 @@ def main() -> None:
     manifest = {
         "device": "Xteink X4 Pro",
         "platformio_environment": "x4-pro",
-        "base_version": "CrossInk 1.6.1",
-        "custom_version": "1.6.1-library.7-x4-pro",
+        "base_version": "CrossInk 2.0.0",
+        "custom_version": "2.0.0-library.8-x4-pro",
         "base_commit": BASE,
         "sdk_commit": SDK,
         "source_commit": git("rev-parse", "HEAD"),

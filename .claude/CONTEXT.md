@@ -43,4 +43,5 @@ Refer to https://freeink.org/llms.txt for guidance.
 ## Misc Repo Gotchas
 
 - POSIX TZ signs are inverted from ISO 8601 in `TimeStore::applyTimezone()`: `"UTC-1"` means UTC+1.
+- Library index `CLIX_FORMAT_VERSION` 7 has two layouts: this fork's Library.7 (source-genre field) and upstream 2.0.0 (none). Never reuse v7 metadata; when merging upstream, bump above both sides' latest version.
 - `LyraTheme::drawHeader()` does not call `BaseTheme::drawHeader()`, so header changes in the base theme must be duplicated in Lyra if needed.
