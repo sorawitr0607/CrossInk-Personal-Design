@@ -19,7 +19,7 @@ jobs:
     env:
       CROSSINK_LIBRARY_BASE: d53849e1c620b7d600d9fe02b544fdf1534d4f51
       CROSSINK_LIBRARY_SDK: f7fa9b6871192ea27d8aa37a03beaa749462c3ab
-      CROSSINK_RELEASE_VERSION: 2.0.0-library.8
+      CROSSINK_RELEASE_VERSION: 2.0.0-library.9
     steps:
       - uses: actions/checkout@v6
         with:
@@ -65,7 +65,8 @@ jobs:
           set -euo pipefail
           mkdir -p build artifacts/native-library-review
           sudo apt-get update
-          sudo apt-get install -y libsdl2-dev
+          # The v2.0.0 simulator links host OpenSSL and wolfSSL through pkg-config.
+          sudo apt-get install -y libsdl2-dev libssl-dev libwolfssl-dev pkg-config
           python scripts/review_library_simulator.py --fixtures-only
           pio run -j2 -e x4-pro-simulator | tee build/library-simulator.log
           python scripts/review_library_simulator.py
@@ -118,7 +119,7 @@ jobs:
       - name: Upload firmware and source provenance
         uses: actions/upload-artifact@v7
         with:
-          name: crossink-2.0.0-library.8-x4-pro
+          name: crossink-2.0.0-library.9-x4-pro
           path: artifacts/
           if-no-files-found: error
           retention-days: 30
