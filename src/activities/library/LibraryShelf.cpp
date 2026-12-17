@@ -87,6 +87,12 @@ bool LibraryActivity::completedRow(const int row) {
   return bookFinished(rowScratch);
 }
 
+// Spine size follows the title's drawn width; see library_shelf::spineHeight().
+int LibraryActivity::spineTitleWidth(const int row) {
+  if (!readBook(row, rowScratch)) return 0;
+  return renderer.getTextWidth(library_shelf::FONT_SMALL, rowScratch.title.c_str());
+}
+
 void LibraryActivity::invalidateBookPages() {
   pageCacheValid = false;
   visibleBookCount = 0;
@@ -132,7 +138,9 @@ void LibraryActivity::ensureBookPages(const int width, const int height) {
       } else {
         library_shelf::Placement placement{};
         const bool spine = SETTINGS.libraryBookView == library_shelf::Shelf && done;
-        if (!library_shelf::place(cursor, geometry, width, GAP, spine, placement, static_cast<uint32_t>(row))) {
+        const int titleWidth = spine ? spineTitleWidth(row) : 0;
+        if (!library_shelf::place(cursor, geometry, width, GAP, spine, placement, static_cast<uint32_t>(row),
+                                  titleWidth)) {
           if (bookPageCount >= capacity) {
             // Defensive fallback even if a future layout violates the capacity proof.
             LOG_ERR("LIB", "Shelf page bound exceeded; using fixed cover pages");
@@ -142,7 +150,8 @@ void LibraryActivity::ensureBookPages(const int width, const int height) {
           }
           bookPages[bookPageCount++] = row;
           cursor = {};
-          (void)library_shelf::place(cursor, geometry, width, GAP, spine, placement, static_cast<uint32_t>(row));
+          (void)library_shelf::place(cursor, geometry, width, GAP, spine, placement, static_cast<uint32_t>(row),
+                                     titleWidth);
         }
       }
     }
@@ -302,7 +311,9 @@ void LibraryActivity::buildGrid(UiApp::ScreenType& screen) {
     for (int row = gridPageStart; row < pageEnd; ++row) {
       const bool done = !pageCacheFallback && rowCompletion && (rowCompletion[row / 8] & (1u << (row % 8)));
       library_shelf::Placement placed{};
-      if (!library_shelf::place(preview, geometry, area.width, GAP, done, placed, static_cast<uint32_t>(row))) break;
+      if (!library_shelf::place(preview, geometry, area.width, GAP, done, placed, static_cast<uint32_t>(row),
+                                done ? spineTitleWidth(row) : 0))
+        break;
       arrangements[placed.line].usedWidth = placed.x + placed.width - geometry.endInset;
       ++arrangements[placed.line].count;
     }
@@ -320,8 +331,10 @@ void LibraryActivity::buildGrid(UiApp::ScreenType& screen) {
   for (int row = gridPageStart; row < pageEnd && visibleBookCount < library_shelf::MAX_VISIBLE_BOOKS; ++row) {
     const bool done = !pageCacheFallback && rowCompletion && (rowCompletion[row / 8] & (1u << (row % 8)));
     const bool spine = shelf && done && !pageCacheFallback;
+    const int titleWidth = spine ? spineTitleWidth(row) : 0;
     library_shelf::Placement placement{};
-    if (!list && !library_shelf::place(cursor, geometry, area.width, GAP, spine, placement, static_cast<uint32_t>(row)))
+    if (!list && !library_shelf::place(cursor, geometry, area.width, GAP, spine, placement, static_cast<uint32_t>(row),
+                                       titleWidth))
       break;
     const int slot = visibleBookCount++;
     if (placement.line != previousLine) linePosition = 0;
@@ -368,17 +381,29 @@ void LibraryActivity::buildGrid(UiApp::ScreenType& screen) {
         renderer.drawLine(x + 4, bandY + 2, x + width - 5, bandY + 2, 1, false);
       }
       // Rotate a bounded title into the actual spine height; never infer page counts.
-      subtitleScratch.assign(rowScratch.title);
-      while (!subtitleScratch.empty() &&
-             renderer.getTextWidth(library_shelf::FONT_SMALL, subtitleScratch.c_str()) > itemHeight - 48) {
-        size_t last = subtitleScratch.size() - 1;
-        while (last > 0 && (static_cast<unsigned char>(subtitleScratch[last]) & 0xc0) == 0x80) --last;
-        subtitleScratch.resize(last);
+      // Long titles continue on a second line, breaking the first at a word when one fits.
+      const int lineHeight = renderer.getLineHeight(library_shelf::FONT_SMALL);
+      const int lines = library_shelf::spineLines(geometry, titleWidth);
+      size_t start = 0;
+      for (int line = 0; line < lines && start < rowScratch.title.size(); ++line) {
+        subtitleScratch.assign(rowScratch.title, start, std::string::npos);
+        while (!subtitleScratch.empty() &&
+               renderer.getTextWidth(library_shelf::FONT_SMALL, subtitleScratch.c_str()) > itemHeight - 48) {
+          size_t last = subtitleScratch.size() - 1;
+          while (last > 0 && (static_cast<unsigned char>(subtitleScratch[last]) & 0xc0) == 0x80) --last;
+          subtitleScratch.resize(last);
+        }
+        const size_t space = subtitleScratch.find_last_of(' ');
+        if (line + 1 < lines && start + subtitleScratch.size() < rowScratch.title.size() &&
+            space != std::string::npos && space > 0)
+          subtitleScratch.resize(space);
+        start += subtitleScratch.size();
+        while (start < rowScratch.title.size() && rowScratch.title[start] == ' ') ++start;
+        const int textWidth = renderer.getTextWidth(library_shelf::FONT_SMALL, subtitleScratch.c_str());
+        renderer.drawTextRotated90CW(library_shelf::FONT_SMALL,
+                                     x + (width - lines * lineHeight) / 2 + line * lineHeight,
+                                     y + (itemHeight + textWidth) / 2, subtitleScratch.c_str(), !dark);
       }
-      const int textWidth = renderer.getTextWidth(library_shelf::FONT_SMALL, subtitleScratch.c_str());
-      renderer.drawTextRotated90CW(library_shelf::FONT_SMALL,
-                                   x + (width - renderer.getLineHeight(library_shelf::FONT_SMALL)) / 2,
-                                   y + (itemHeight + textWidth) / 2, subtitleScratch.c_str(), !dark);
     } else {
       if (shelf) {
         renderer.fillRect(x + 3, y + 3, width, coverHeight, true);

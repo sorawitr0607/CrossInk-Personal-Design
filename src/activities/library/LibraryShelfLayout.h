@@ -87,15 +87,28 @@ struct Placement {
 constexpr int spineWidth(const Geometry& geometry) {
   return smaller(30, geometry.coverWidth / 4 > 16 ? geometry.coverWidth / 4 : 16);
 }
+// Each spine grows with its title so long titles stay distinguishable: taller first,
+// then a second 15 px library_small line, never beyond a face-out cover.
+inline constexpr int SPINE_TEXT_INSET = 48;      // decorative bands at both ends
+inline constexpr int TWO_LINE_SPINE_WIDTH = 40;  // two title lines inside 5 px borders
+constexpr int spineLines(const Geometry& geometry, const int titleWidth) {
+  return titleWidth > geometry.coverHeight - SPINE_TEXT_INSET ? 2 : 1;
+}
+constexpr int spineHeight(const Geometry& geometry, const uint32_t seed, const int titleWidth = 0) {
+  const int decorative = geometry.coverHeight * (84 + static_cast<int>(seed % 15)) / 100;
+  const int lines = spineLines(geometry, titleWidth);
+  const int needed = (titleWidth + lines - 1) / lines + SPINE_TEXT_INSET;
+  return smaller(geometry.coverHeight, needed > decorative ? needed : decorative);
+}
 inline bool place(ShelfCursor& cursor, const Geometry& geometry, const int width, const int gap, const bool spine,
-                  Placement& out, const uint32_t seed = 0) {
+                  Placement& out, const uint32_t seed = 0, const int titleWidth = 0) {
   if (cursor.count >= MAX_VISIBLE_BOOKS) return false;
   // Decorative binding variation, not an estimate of the book's page count.
   const int binding = smaller(34, (geometry.coverHeight / 8 + 4) + static_cast<int>(seed % 7));
-  const int itemWidth =
-      spine ? (geometry.natural ? smaller(geometry.coverWidth, binding < 22 ? 22 : binding) : spineWidth(geometry))
-      : geometry.natural ? geometry.coverWidth
-                         : geometry.cellWidth;
+  const int spineThickness = spineLines(geometry, titleWidth) == 2 ? TWO_LINE_SPINE_WIDTH : binding < 22 ? 22 : binding;
+  const int itemWidth = spine ? (geometry.natural ? smaller(geometry.coverWidth, spineThickness) : spineWidth(geometry))
+                        : geometry.natural ? geometry.coverWidth
+                                           : geometry.cellWidth;
   int spacing = cursor.x == 0 ? 0 : geometry.natural && spine && cursor.previousSpine ? 1 : gap;
   if (cursor.x > 0 && (cursor.x + spacing + itemWidth > width - geometry.ornamentWidth - 2 * geometry.endInset ||
                        cursor.lineCount >= MAX_VISIBLE_BOOKS / geometry.rows ||
@@ -107,8 +120,7 @@ inline bool place(ShelfCursor& cursor, const Geometry& geometry, const int width
     ++cursor.line;
   }
   if (cursor.line >= geometry.rows) return false;
-  const int itemHeight = geometry.natural && spine ? geometry.coverHeight * (84 + static_cast<int>(seed % 15)) / 100
-                                                   : geometry.coverHeight;
+  const int itemHeight = geometry.natural && spine ? spineHeight(geometry, seed, titleWidth) : geometry.coverHeight;
   out = {cursor.x + spacing + geometry.endInset, cursor.line, itemWidth, itemHeight};
   cursor.x += spacing + itemWidth;
   ++cursor.count;

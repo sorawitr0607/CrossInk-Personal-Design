@@ -248,6 +248,7 @@ class LibraryActivity final : public Activity {
   bool completedOrdinal(uint16_t ordinal);
   bool bookFinished(const RecentBook& book);
   bool completedRow(int row);
+  int spineTitleWidth(int row);
   void invalidateCompletion();
   int pageStartForRow(int row) const;
   void moveBookPage(int direction);

@@ -150,13 +150,16 @@ int main() {
         bool previousSpine = false;
         for (int book = 0; book < 32767; ++book) {
           const bool spine = pattern == 0 ? false : pattern == 1 ? true : book % pattern == 0;
+          // Untitled, short, medium and long titles, measured in pixels.
+          const int titleWidth = spine ? (book % 5) * 70 : 0;
           Placement placement{};
-          if (!place(cursor, layout, 432, 8, spine, placement, book)) {
+          if (!place(cursor, layout, 432, 8, spine, placement, book, titleWidth)) {
             check(cursor.count > 0, "natural shelf page makes progress");
             cursor = {};
             previousLine = -1;
             ++pages;
-            check(place(cursor, layout, 432, 8, spine, placement, book), "fresh natural page accepts a book");
+            check(place(cursor, layout, 432, 8, spine, placement, book, titleWidth),
+                  "fresh natural page accepts a book");
           }
           if (placement.line != previousLine) {
             faces = 0;
@@ -173,6 +176,14 @@ int main() {
           check(placement.height > 0 && placement.height <= layout.coverHeight, "varied spines fit shelf height");
           check(cursor.count <= MAX_VISIBLE_BOOKS && placement.line < preset.rows, "natural shelf hit budget");
           if (!spine) check(placement.width == layout.coverWidth, "Shelf packs cover widths rather than grid cells");
+          if (spine) {
+            const int lines = spineLines(layout, titleWidth);
+            check(placement.height >= spineHeight(layout, book), "titles never shrink a spine below its decoration");
+            check(placement.height >= smaller(layout.coverHeight, titleWidth / lines + SPINE_TEXT_INSET),
+                  "spines grow to show their titles up to cover height");
+            check((lines == 2) == (placement.width == smaller(layout.coverWidth, TWO_LINE_SPINE_WIDTH)),
+                  "only titles longer than a full-height spine use a two-line width");
+          }
           previousRight = placement.x + placement.width;
           previousLine = placement.line;
           previousSpine = spine;

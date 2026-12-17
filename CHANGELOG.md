@@ -20,6 +20,7 @@
 
 ### Changed
 
+- Size each finished-book spine in Shelf view to its title: longer titles get taller spines, up to cover height, and titles that still do not fit continue on a second line on a slightly wider spine.
 - Build the custom Library on CrossInk v2.0.0. The first Library scan after upgrading rebuilds its index once and reloads EPUB metadata; genre assignments, arrival order and reading data are kept.
 - Return to All Books after syncing a book's progress from its menu there; syncs started inside a collection return to the collections.
 - Give Shelf pages stable, varied book-group spacing and left, right or interior ornaments while preserving sort order, Finished spines and shelf-end margins.
