@@ -25,4 +25,5 @@ class FrontlightManager {
   }
   void setColorTemperature(uint8_t value) { frontlight_test::warmth = value; }
   uint8_t colorTemperature() const { return frontlight_test::warmth; }
+  void prepareForDeepSleep() {}
 };
