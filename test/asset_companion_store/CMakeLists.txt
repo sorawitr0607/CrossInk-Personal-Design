@@ -12,5 +12,7 @@ target_include_directories(AssetCompanionStoreTest PRIVATE stubs ${REPO_ROOT}/sr
   ${REPO_ROOT}/lib/AssetCatalog ${REPO_ROOT}/lib/AssetCompanionIndex ${REPO_ROOT}/lib/Memory)
 target_compile_features(AssetCompanionStoreTest PRIVATE cxx_std_20)
 target_compile_options(AssetCompanionStoreTest PRIVATE -Wall -Wextra -Werror -Wno-deprecated-declarations -UNDEBUG)
+# GCC 13 FORTIFY reports a false -Wrestrict overlap between distinct Workspace arrays.
+target_compile_options(AssetCompanionStoreTest PRIVATE $<$<CXX_COMPILER_ID:GNU>:-Wno-error=restrict>)
 target_link_libraries(AssetCompanionStoreTest PRIVATE OpenSSL::Crypto)
 add_test(NAME AssetCompanionStoreTest COMMAND AssetCompanionStoreTest)
