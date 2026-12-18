@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- Show EPUB covers in Library grids, collections and book cards again after the v2.0.0 thumbnail rename.
 - Invalidate Book Card metadata on Refresh, including EPUB replacements at the same path.
 - Preserve word spacing between description paragraphs and line breaks without splitting inline words.
 - Render books at displayed 100% progress as spines even without a manual Finished flag; use the same completion rule for counts and Hide Finished.

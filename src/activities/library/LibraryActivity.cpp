@@ -1479,24 +1479,23 @@ void LibraryActivity::buildListScreen(UiApp::ScreenType& screen) {
 void LibraryActivity::cachedThumbnailPath(const RecentBook& book, const int width, const int height,
                                           std::string& out) const {
   out.clear();
-  if (!FsHelpers::hasEpubExtension(book.path) && !FsHelpers::hasXtcExtension(book.path)) return;
+  const bool epub = FsHelpers::hasEpubExtension(book.path);
+  if (!epub && !FsHelpers::hasXtcExtension(book.path)) return;
   char suffix[96];
   const RecentBook* recent = recentBookForPath(book.path);
-  if (recent && !recent->coverBmpPath.empty()) {
-    const auto slash = recent->coverBmpPath.find_last_of('/');
-    if (slash != std::string::npos) {
-      out.assign(recent->coverBmpPath, 0, slash + 1);
-      snprintf(suffix, sizeof(suffix), "thumb_%dx%d.bmp", width, height);
-      out.append(suffix);
-      return;
-    }
+  const auto slash = recent ? recent->coverBmpPath.find_last_of('/') : std::string::npos;
+  if (slash != std::string::npos) {
+    out.assign(recent->coverBmpPath, 0, slash + 1);
+  } else {
+    const auto hash = epub ? library::clixPathHash(book.path.data(), book.path.size())
+                           : static_cast<uint64_t>(std::hash<std::string>{}(book.path));
+    snprintf(suffix, sizeof(suffix), "/.crosspoint/%s_%llu/", epub ? "epub" : "xtc",
+             static_cast<unsigned long long>(hash));
+    out.assign(suffix);
   }
-  const bool epub = FsHelpers::hasEpubExtension(book.path);
-  const auto hash = epub ? library::clixPathHash(book.path.data(), book.path.size())
-                         : static_cast<uint64_t>(std::hash<std::string>{}(book.path));
-  snprintf(suffix, sizeof(suffix), "/.crosspoint/%s_%llu/thumb_%dx%d.bmp", epub ? "epub" : "xtc",
-           static_cast<unsigned long long>(hash), width, height);
-  out.assign(suffix);
+  // Must match the names Epub::getThumbBmpPath() and Xtc::getThumbBmpPath() write.
+  snprintf(suffix, sizeof(suffix), epub ? "thumb_%dx%d_v2.bmp" : "thumb_%dx%d.bmp", width, height);
+  out.append(suffix);
 }
 
 bool LibraryActivity::drawCachedCover(const RecentBook& book, const int x, const int y, const int width,
