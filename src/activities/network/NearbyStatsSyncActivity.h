@@ -23,7 +23,7 @@ class NearbyStatsSyncActivity final : public Activity {
   void onExit() override;
   void loop() override;
   void render(RenderLock&&) override;
-  bool preventAutoSleep() override { return true; }
+  bool preventAutoSleep() override { return skipLoopDelay(); }
   bool skipLoopDelay() override { return state_ == State::DISCOVERING || state_ == State::SYNCING; }
 
   void enqueueEspNowPacket(const uint8_t* sourceMac, const uint8_t* data, int length);

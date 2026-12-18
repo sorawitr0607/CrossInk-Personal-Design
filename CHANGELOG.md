@@ -11,6 +11,17 @@
 
 ### Fixed
 
+- Reject PNG images with an invalid bit depth instead of crashing while decoding a cover.
+- Stop an XTCH cover cache with a very tall page from looping forever.
+- Refuse to move a folder into its own subfolder over WebDAV, USB transfer or the device.
+- Keep an unreadable settings, recent-books, Wi-Fi or other store file as `.bad` instead of replacing it with defaults on the next save.
+- Keep the current TXT page after changing font, font size or orientation.
+- Let the Wi-Fi picker, on-screen keyboard, Nearby Sync and Transfer screens, and Font Download results auto-sleep when idle; finished settings screens no longer hold the CPU at full speed.
+- Park the X4 Pro front light off before deep sleep instead of leaving its pins floating.
+- Spread scalable-font glyph cache entries so regular and bold text no longer evict each other.
+- Show Sunlight Fading Fix on X4 Pro, to power the panel off after each refresh when chosen.
+- Library: check finished books from one cache-folder listing, make EPUB covers without building the reader index, keep a book's indexed genre when its genre file is unreadable, and stop saving the sort that each visit resets.
+
 - Show EPUB covers in Library grids, collections and book cards again after the v2.0.0 thumbnail rename.
 - Invalidate Book Card metadata on Refresh, including EPUB replacements at the same path.
 - Preserve word spacing between description paragraphs and line breaks without splitting inline words.
@@ -21,6 +32,8 @@
 
 ### Changed
 
+- Open EPUBs whose caches are ready without the Loading notice, as v1.6.1 did; Loading remains when the CSS cache must be rebuilt and Indexing remains for new books.
+- Open the definition when a word chosen by touch in Look Up Word is released, as v1.6.1 did; the Look Up and Clip toolbar remains without a dictionary and for long-press Ask.
 - Size each finished-book spine in Shelf view to its title: longer titles get taller spines, up to cover height, and titles that still do not fit continue on a second line on a slightly wider spine.
 - Build the custom Library on CrossInk v2.0.0. The first Library scan after upgrading rebuilds its index once and reloads EPUB metadata; genre assignments, arrival order and reading data are kept.
 - Return to All Books after syncing a book's progress from its menu there; syncs started inside a collection return to the collections.

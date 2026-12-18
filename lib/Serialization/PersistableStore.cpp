@@ -153,6 +153,18 @@ bool PersistableStoreBase::readDocFromFile(const char* path, JsonDocument& doc) 
   return true;
 }
 
+bool PersistableStoreBase::preserveUnreadableFile(const char* path) {
+  if (!Storage.exists(path)) return true;
+  const std::string kept = std::string(path) + ".bad";
+  Storage.remove(kept.c_str());
+  if (!Storage.rename(path, kept.c_str())) {
+    LOG_ERR("PERSIST", "Could not move unreadable %s aside; not overwriting it", path);
+    return false;
+  }
+  LOG_ERR("PERSIST", "Kept unreadable %s as %s", path, kept.c_str());
+  return true;
+}
+
 bool PersistableStoreBase::hasStoreFile(const char* path) {
   const std::string backup = std::string(path) + ".bak";
   const std::string temporary = std::string(path) + ".tmp";

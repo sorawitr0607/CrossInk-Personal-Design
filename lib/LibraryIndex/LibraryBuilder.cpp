@@ -791,9 +791,12 @@ bool findPrior(WalkState& st, const uint64_t pathHash, uint32_t& position, uint1
   if (st.genreOverridesAvailable) {
     const auto result = genre_override::read(entry.pathHash, st.genreOverrideScratch);
     if (result == genre_override::Result::Error) {
-      LOG_ERR("LIBIDX", "Cannot read genre assignment; retaining previous Library index");
-      st.failed = true;
-      return false;
+      // Keep the indexed genre rather than block every rebuild (and new books) on one bad file.
+      LOG_ERR("LIBIDX", "Cannot read genre assignment; keeping the indexed genre");
+      if (priorFound && st.previous->header().formatVersion >= 7 && !st.previous->readGenre(priorRecord, genre)) {
+        st.failed = true;
+        return false;
+      }
     }
     if (result == genre_override::Result::Assigned) genre.assign(st.genreOverrideScratch);
   }

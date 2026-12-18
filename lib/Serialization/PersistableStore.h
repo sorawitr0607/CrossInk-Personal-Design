@@ -47,6 +47,10 @@ class PersistableStoreBase {
   // make arbitrary cross-task access to a store safe.
   mutable bool loadAttempted_ = false;
 
+  // The last load could not read or parse the store. The next save keeps any
+  // existing file as .bad instead of replacing it with in-memory defaults.
+  mutable bool loadFailed_ = false;
+
  public:
   // Public so non-store JSON files (e.g. per-book bookmarks) can reuse them
   // instead of instantiating serializeJson/deserializeJson in their own TU —
@@ -65,6 +69,9 @@ class PersistableStoreBase {
   // Reads path and parses it into doc. Returns false silently when the file
   // does not exist (expected on first boot); logs on read/parse failure.
   static bool readDocFromFile(const char* path, JsonDocument& doc);
+
+  // Moves an existing path to path.bad. True when path is absent or was moved.
+  static bool preserveUnreadableFile(const char* path);
 };
 
 /**
@@ -112,6 +119,10 @@ class PersistableStore : public PersistableStoreBase {
 
   bool saveToFile() const {
     std::lock_guard<std::mutex> lock(storeMutex);
+    if (loadFailed_) {
+      if (!preserveUnreadableFile(T::getFilePath())) return false;
+      loadFailed_ = false;
+    }
     JsonDocument doc;
     static_cast<const T*>(this)->toJson(doc);
     return writeDocToFile(T::getFilePath(), doc);
@@ -126,8 +137,10 @@ class PersistableStore : public PersistableStoreBase {
       resaveRequested = false;
       JsonDocument doc;
       if (!readDocFromFile(T::getFilePath(), doc)) {
+        loadFailed_ = true;
         return false;
       }
+      loadFailed_ = false;
       ok = static_cast<T*>(this)->fromJson(doc.as<JsonVariantConst>());
       // Read the flag under the lock that guards the fromJson() that set it.
       doResave = resaveRequested;

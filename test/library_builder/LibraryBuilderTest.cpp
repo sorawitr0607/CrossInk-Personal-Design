@@ -295,7 +295,8 @@ TEST_F(LibraryBuilderTest, GenreOverrideAtomicFailureAndCorruptionKeepPreviousSt
   const auto originalIndex = fake::files[INDEX]->bytes;
   fake::files[path]->bytes[16] ^= 1;
   EXPECT_EQ(genre_override::read(hash, genre), genre_override::Result::Error);
-  EXPECT_FALSE(buildLibraryIndex("/", stats, true));
+  // One unreadable assignment keeps its indexed genre instead of blocking every rebuild.
+  EXPECT_TRUE(buildLibraryIndex("/", stats, true));
   EXPECT_EQ(fake::files[INDEX]->bytes, originalIndex);
   EXPECT_FALSE(genre_override::save(hash, std::string(96, 'a')));
   EXPECT_FALSE(genre_override::save(hash, " "));

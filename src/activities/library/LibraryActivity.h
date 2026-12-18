@@ -97,6 +97,9 @@ class LibraryActivity final : public Activity {
   library::BookArray<uint8_t> completionBits;
   uint16_t completionBookCount = 0;
   bool completionUnavailable = false;
+  // /.crosspoint folder names, listed once per completion pass instead of SD lookups per book.
+  std::vector<std::string> cacheDirNames;
+  bool cacheDirListed = false;
   // One finished bit per current sorted/filtered row, plus u16 page starts.
   // Prefer PSRAM, bound to the index ceiling, release all onExit.
   library::BookArray<uint8_t> rowCompletion;
@@ -247,6 +250,7 @@ class LibraryActivity final : public Activity {
   void ensureBookPages(int width, int height);
   bool completedOrdinal(uint16_t ordinal);
   bool bookFinished(const RecentBook& book);
+  bool hasCacheDir(const std::string& path);
   bool completedRow(int row);
   int spineTitleWidth(int row);
   void invalidateCompletion();

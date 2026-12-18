@@ -381,6 +381,8 @@ void TxtReaderActivity::rebuildTextLayout() {
     LOG_ERR("TXT", "Failed to save reader font setting");
   }
   sdFontSystem.ensureLoaded(renderer);
+  // The relayout reloads progress.bin, so write the debounced page while its offset is known.
+  if (!flushQueuedProgress()) LOG_ERR("TRS", "Failed to save progress before relayout");
   pageOffsets.clear();
   currentPageLines.clear();
   statusBarRelayoutOffset.reset();
@@ -438,6 +440,7 @@ bool TxtReaderActivity::applyReaderOrientation(const uint8_t orientation) {
     SETTINGS.orientation = orientation;
     SETTINGS.saveToFile();
     ReaderUtils::applyOrientation(renderer, SETTINGS.orientation);
+    if (!flushQueuedProgress()) LOG_ERR("TRS", "Failed to save progress before relayout");
     pageOffsets.clear();
     currentPageLines.clear();
     initialized = false;

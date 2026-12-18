@@ -12,7 +12,9 @@
 #endif
 
 #include <cassert>
+#include <cctype>
 #include <cstdlib>
+#include <cstring>
 #include <new>
 
 #include "HalFileWriteAnchor.h"
@@ -392,7 +394,22 @@ bool HalStorage::mkdir(const char* path, const bool pFlag) { HAL_STORAGE_WRAPPED
 bool HalStorage::exists(const char* path) { HAL_STORAGE_WRAPPED_CALL(exists, path); }
 
 bool HalStorage::remove(const char* path) { HAL_STORAGE_WRAPPED_CALL(remove, path); }
+// True when path names something inside folder (FAT names ignore case).
+static bool isInsideFolder(const char* folder, const char* path) {
+  size_t length = strlen(folder);
+  while (length > 1 && folder[length - 1] == '/') --length;
+  for (size_t i = 0; i < length; ++i) {
+    if (tolower(static_cast<unsigned char>(folder[i])) != tolower(static_cast<unsigned char>(path[i]))) return false;
+  }
+  return path[length] == '/';
+}
+
 bool HalStorage::rename(const char* oldPath, const char* newPath) {
+  // FAT does not stop a folder moving into itself, which would detach the whole tree.
+  if (isInsideFolder(oldPath, newPath)) {
+    LOG_ERR("SD", "Refusing to move %s into itself (%s)", oldPath, newPath);
+    return false;
+  }
   HAL_STORAGE_WRAPPED_CALL(rename, oldPath, newPath);
 }
 

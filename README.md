@@ -2,7 +2,7 @@
 
 ## Custom Library (this fork)
 
-Current build: **`2.0.0-library.10`** for the **Xteink X4 Pro**, based on CrossInk `v2.0.0` (`d53849e`). Only the Library is changed; reading, Home, stats and Files behave as in CrossInk.
+Current build: **`2.0.0-library.11`** for the **Xteink X4 Pro**, based on CrossInk `v2.0.0` (`d53849e`). The Library is the main change. The reader keeps two v1.6.1 behaviors: books with ready caches open without a Loading notice, and Look Up Word opens the definition when you lift your finger. See [Differences from upstream](docs/custom-library-x4-pro.md#differences-from-upstream). Home, stats and Files behave as in CrossInk.
 
 - Series, Authors and SD Folders collections with stacked cover tiles and an All Books shortcut.
 - Shelf, Covers and List views for every sort, with seven grid sizes.

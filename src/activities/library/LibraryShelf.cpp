@@ -20,7 +20,7 @@
 namespace fui = freeink::ui;
 namespace {
 constexpr fui::ActionId ACTION_ROW = 1;
-constexpr fui::ActionId ACTION_COLLECTION = 3;
+constexpr fui::ActionId ACTION_COLLECTION = 5;  // Must differ from ACTION_DELETE (3).
 constexpr int PAGE_PREVIOUS = 200, PAGE_NEXT = 201, PAGE_FIRST = 202, PAGE_LAST = 203;
 constexpr int GAP = 8;
 }  // namespace
@@ -29,7 +29,26 @@ void LibraryActivity::invalidateCompletion() {
   completionBits.reset();
   completionBookCount = 0;
   completionUnavailable = false;
+  cacheDirListed = false;
+  cacheDirNames.clear();
   invalidateBookPages();
+}
+
+bool LibraryActivity::hasCacheDir(const std::string& path) {
+  if (!cacheDirListed) {
+    cacheDirListed = true;
+    FsFile dir = Storage.open("/.crosspoint");
+    if (dir && dir.isDirectory()) {
+      char name[64];
+      for (FsFile entry = dir.openNextFile(); entry; entry = dir.openNextFile()) {
+        if (entry.isDirectory() && entry.getName(name, sizeof(name)) > 0) cacheDirNames.emplace_back(name);
+        entry.close();
+      }
+    }
+    if (dir) dir.close();
+    std::sort(cacheDirNames.begin(), cacheDirNames.end());
+  }
+  return std::binary_search(cacheDirNames.begin(), cacheDirNames.end(), path.substr(path.rfind('/') + 1));
 }
 
 bool LibraryActivity::bookFinished(const RecentBook& book) {
@@ -37,16 +56,22 @@ bool LibraryActivity::bookFinished(const RecentBook& book) {
   const bool xtc = FsHelpers::hasXtcExtension(book.path);
   const bool text = FsHelpers::hasTxtExtension(book.path) || FsHelpers::hasMarkdownExtension(book.path);
   if (epub) {
-    thumbnailScratch = Epub::resolveCachePathForFilePath(book.path, "/.crosspoint");
+    thumbnailScratch = Epub::cachePathForFilePath(book.path, "/.crosspoint");
+    if (!hasCacheDir(thumbnailScratch)) {
+      // A legacy cache name is migrated by the reader's resolver; unopened books stop here.
+      if (!hasCacheDir("/epub_" + std::to_string(Epub::legacyCachePathHash(book.path)))) return false;
+      thumbnailScratch = Epub::resolveCachePathForFilePath(book.path, "/.crosspoint");
+      if (!Storage.exists(thumbnailScratch.c_str())) return false;
+    }
   } else if (xtc || text) {
     char path[64];
     snprintf(path, sizeof(path), "/.crosspoint/%s_%llu", xtc ? "xtc" : "txt",
              static_cast<unsigned long long>(std::hash<std::string>{}(book.path)));
     thumbnailScratch.assign(path);
+    if (!hasCacheDir(thumbnailScratch)) return false;
   } else {
     return false;
   }
-  if (!Storage.exists(thumbnailScratch.c_str())) return false;
   if (!text && BookReadingStats::load(thumbnailScratch).isCompleted) return true;
   if (!epub) {
     const auto length = thumbnailScratch.size();

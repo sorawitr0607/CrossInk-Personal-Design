@@ -46,7 +46,7 @@ namespace {
 constexpr fui::ActionId ACTION_ROW = 1;
 constexpr fui::ActionId ACTION_DELETE = 3;
 constexpr fui::ActionId ACTION_CONTROL = 2;
-constexpr fui::ActionId ACTION_COLLECTION = 3;
+constexpr fui::ActionId ACTION_COLLECTION = 5;  // Must differ from ACTION_DELETE (3).
 constexpr fui::ActionId ACTION_CARD = 4;
 constexpr unsigned long LONG_PRESS_MS = 1000;
 constexpr unsigned long ACTION_FEEDBACK_MS = 1000;
@@ -680,9 +680,7 @@ void LibraryActivity::openSortPicker(const int selectedIndex) {
       sort = static_cast<Sort>(method);
       if (!buttonOnly) descending = sort == Sort::DateAdded || sort == Sort::RecentlyRead;
     }
-    SETTINGS.librarySortMethod = static_cast<uint8_t>(sort);
-    SETTINGS.librarySortDescending = descending;
-    if (!SETTINGS.saveToFile()) LOG_ERR("LIB", "Cannot save Library sort");
+    // Each Library visit starts at Series ascending (see docs), so the choice is not saved.
     refreshIndexIfNeeded(true);
     resetViewport();
     if (buttonOnly && selected == 0) openSortPicker(0);
@@ -766,8 +764,6 @@ void LibraryActivity::activateControl(const int control) {
   if (control == 3) openSortPicker();
   if (control == 4) {
     descending = !descending;
-    SETTINGS.librarySortDescending = descending;
-    if (!SETTINGS.saveToFile()) LOG_ERR("LIB", "Cannot save Library sort direction");
     applyFilter();
     topIndex = 0;
     if (gridEnabled()) resetViewport();
@@ -1523,12 +1519,12 @@ bool LibraryActivity::prepareCover(const RecentBook& book, const int width, cons
   // main-task stack, release it before preparing the next visible thumbnail.
   if (epubFile) {
     auto epub = makeUniqueNoThrow<Epub>(book.path, "/.crosspoint");
-    if (!epub || !epub->load(true, true, Epub::XLocationLoadMode::Skip)) {
+    // Like Home: read the cover from content.opf instead of building the reader's book.bin.
+    if (!epub || !epub->generateThumbBmpFromSource(width, height, &renderer, SETTINGS.getReaderFontId())) {
       LOG_ERR("LIB", "Cannot prepare EPUB cover for %s", book.path.c_str());
       return false;
     }
-    const bool generated = epub->generateThumbBmp(width, height, &renderer, SETTINGS.getReaderFontId());
-    return generated;
+    return true;
   }
   auto xtc = makeUniqueNoThrow<Xtc>(book.path, "/.crosspoint");
   if (!xtc || !xtc->load()) {

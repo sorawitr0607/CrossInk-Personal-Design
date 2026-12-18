@@ -1122,10 +1122,18 @@ void DictionaryWordSelectActivity::updateTouchDrag() {
   touchDragLookup_ = false;
   touchPageEndIndex_ = -1;
   const bool applyAction = applyWordHoldAction_ && !touchDragHasMoved_ && !hasCrossPageSelection_;
+  const bool lookupNow = lookupOnTouchRelease_;
   applyWordHoldAction_ = false;
+  lookupOnTouchRelease_ = false;
   hasPendingClippingRequest_ = false;
   captureClippingRequest();
   touchLookupEnabled_ = Dictionary::exists(cachePath.c_str());
+  // Fork: without a dictionary, keep the toolbar so Clip stays reachable.
+  if (lookupNow && touchLookupEnabled_) {
+    lock.unlock();
+    performTouchSelectionAction(TextSelectionOverlay::lookupAction);
+    return;
+  }
   if (applyAction && ((wordHoldAction_ == CrossPointSettings::WORD_HOLD_LOOKUP && touchLookupEnabled_) ||
                       (wordHoldAction_ == CrossPointSettings::WORD_HOLD_CLIP && hasPendingClippingRequest_))) {
     lock.unlock();
@@ -1272,6 +1280,8 @@ bool DictionaryWordSelectActivity::beginTouchPress(const TextSelectionOverlay::L
   // A failed page advance may have cached the old phrase. A live endpoint
   // edit must use its new range when the user chooses Look Up.
   pendingTouchPhrase_.clear();
+  // Fork: dragging a toolbar handle edits a selection, so only a new one skips the toolbar.
+  lookupOnTouchRelease_ = !touchSelectionActive_;
   touchSelectionActive_ = touchDragLookup_ = true;
   touchPageEndIndex_ = -1;
   forceFullRepaintOnNextRender();

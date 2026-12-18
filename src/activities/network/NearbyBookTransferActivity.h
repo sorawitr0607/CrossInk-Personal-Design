@@ -27,7 +27,7 @@ class NearbyBookTransferActivity final : public Activity {
   void onExit() override;
   void loop() override;
   void render(RenderLock&&) override;
-  bool preventAutoSleep() override { return true; }
+  bool preventAutoSleep() override { return skipLoopDelay() || state_ == State::Validating; }
   bool skipLoopDelay() override;
 
  private:

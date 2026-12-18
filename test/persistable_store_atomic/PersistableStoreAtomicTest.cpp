@@ -12,6 +12,17 @@ JsonDocument documentWithPath(const char* path) {
 }
 
 const char* firstPath(const JsonDocument& doc) { return doc["books"][0]["path"] | ""; }
+
+class TestStore : public PersistableStore<TestStore> {
+ public:
+  std::string path = "/default.epub";
+  static const char* getFilePath() { return STORE_PATH; }
+  void toJson(JsonDocument& doc) const { doc["books"][0]["path"] = path; }
+  bool fromJson(JsonVariantConst doc) {
+    path = doc["books"][0]["path"] | "";
+    return true;
+  }
+};
 }  // namespace
 
 class PersistableStoreAtomicTest : public testing::Test {
@@ -192,4 +203,26 @@ TEST_F(PersistableStoreAtomicTest, OrphanMustContainOneCompleteStoreDocument) {
   JsonDocument loaded;
   ASSERT_TRUE(PersistableStoreBase::readDocFromFile(STORE_PATH, loaded));
   EXPECT_TRUE(loaded.is<JsonArray>());
+}
+
+TEST_F(PersistableStoreAtomicTest, SaveAfterFailedLoadKeepsUnreadableFile) {
+  ASSERT_TRUE(PersistableStoreBase::writeDocToFile(STORE_PATH, documentWithPath("/old.epub")));
+  const std::string original = Storage.readFile(STORE_PATH).c_str();
+  TestStore store;
+  Storage.failNextBulkRead();
+
+  EXPECT_FALSE(store.loadFromFile());
+  ASSERT_TRUE(store.saveToFile());
+
+  EXPECT_EQ(Storage.readFile((std::string(STORE_PATH) + ".bad").c_str()), original);
+  JsonDocument loaded;
+  ASSERT_TRUE(PersistableStoreBase::readDocFromFile(STORE_PATH, loaded));
+  EXPECT_STREQ(firstPath(loaded), "/default.epub");
+}
+
+TEST_F(PersistableStoreAtomicTest, FirstBootSaveWithoutFileWritesNormally) {
+  TestStore store;
+  EXPECT_FALSE(store.loadFromFile());
+  ASSERT_TRUE(store.saveToFile());
+  EXPECT_FALSE(Storage.exists((std::string(STORE_PATH) + ".bad").c_str()));
 }

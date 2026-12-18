@@ -31,7 +31,10 @@
 
 bool CrossPointSettings::fadingFixSupported() {
   const auto board = BoardConfig::ACTIVE.board;
-  if (board == BoardConfig::Board::XteinkX4 || board == BoardConfig::Board::XteinkX3) return true;
+  // X4 Pro: the same option powers the panel off after each refresh, to compare battery use.
+  if (board == BoardConfig::Board::XteinkX4 || board == BoardConfig::Board::XteinkX3 ||
+      board == BoardConfig::Board::XteinkX4Pro)
+    return true;
 #ifndef SIMULATOR
   return board == BoardConfig::Board::XteinkX3Uc8279;
 #else

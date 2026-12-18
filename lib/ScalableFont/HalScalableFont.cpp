@@ -143,7 +143,10 @@ struct Runtime {
 
   static size_t cacheIndex(const uint32_t cacheId, const uint32_t glyphOrCodepoint, const uint8_t points,
                            const size_t slots) {
-    return (glyphOrCodepoint * 31u + points * 7u + cacheId) % slots;
+    // Mix before mapping: the old linear sum put every face of one glyph, and glyphs 33 apart
+    // (A/b, B/c), into the same 4-way set, so mixed regular/bold text evicted itself.
+    const uint32_t mixed = (glyphOrCodepoint ^ (uint32_t(points) << 22) ^ (cacheId << 27)) * 2654435761u;
+    return size_t((uint64_t(mixed) * slots) >> 32);
   }
 
   // Four candidates within the existing table let different faces/sizes share

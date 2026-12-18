@@ -164,5 +164,8 @@ class WifiSelectionActivity final : public Activity {
   void onExit() override;
   void loop() override;
   void render(RenderLock&&) override;
-  bool preventAutoSleep() override { return true; }
+  bool preventAutoSleep() override {
+    return state == WifiSelectionState::AUTO_CONNECTING || state == WifiSelectionState::SCANNING ||
+           state == WifiSelectionState::CONNECTING;
+  }
 };

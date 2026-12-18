@@ -115,9 +115,9 @@ cppcheck, checks the shared code with a C3 build, then builds `x4-pro` and the
 native X4 Pro simulator. Simulator checks use generated books in a temporary
 card and capture actual one-bit Library output; no personal books are included.
 
-Successful runs provide the `crossink-2.0.0-library.10-x4-pro` artifact containing:
+Successful runs provide the `crossink-2.0.0-library.11-x4-pro` artifact containing:
 
-- `firmware-x4-pro-v2.0.0-library.10.bin`: the X4 Pro application image.
+- `firmware-x4-pro-v2.0.0-library.11.bin`: the X4 Pro application image.
 - `SHA256SUMS.txt` and `manifest.json`: integrity and build provenance.
 - `source.patch`: the exact patch against the pinned base, including formatting
   applied during the build.
@@ -155,6 +155,27 @@ image decoding on hardware, or battery usage.
 This change does not intentionally reset reading data. Keep book paths and the
 hidden SD state when installing. A backup remains the recovery source if a
 custom build misbehaves.
+
+## Differences from upstream
+
+Outside the Library, this fork keeps two reader behaviors from CrossInk v1.6.1
+that v2.0.0 changed. Each changed line carries a `Fork:` comment, so
+`git grep -n "Fork:" src` lists them. When merging a future CrossInk release,
+check whether upstream changed these areas, then decide whether to keep this
+version or take upstream's by deleting the `Fork:` lines.
+
+| Behavior | This fork | CrossInk v2.0.0 | Code |
+| --- | --- | --- | --- |
+| Opening an EPUB, including after wake | `Loading` appears when the book's CSS cache is missing, outdated or not confirmed complete. New books show `Indexing`. Books with every cache ready open without a notice. A `book.bin` left by an older firmware re-indexes without a notice. | `Loading` appears on every open unless Quick Resume kept the page on screen. | `ReaderActivity::loadEpub` in `src/activities/reader/ReaderActivity.cpp` |
+| Look Up Word, then touching a word | The definition opens when the finger lifts. Without a dictionary, the Look Up and Clip toolbar appears. Dragging a toolbar handle still shows the toolbar. | The Look Up and Clip toolbar appears first. | `lookupOnTouchRelease_` in `src/activities/reader/DictionaryWordSelectActivity.{h,cpp}` |
+
+Long-press Text, the button-driven Look Up Word path and Create Clipping keep
+upstream behavior. A definition still offers Create Clipping.
+
+On X4 Pro, Settings > Display also shows **Sunlight Fading Fix** (off by
+default). Turning it on powers the panel's high-voltage circuit off after every
+refresh and disables background page refresh, which may save battery at the
+cost of slower page turns. Upstream hides it on X4 Pro (`fadingFixSupported`).
 
 ## Future CrossInk updates
 

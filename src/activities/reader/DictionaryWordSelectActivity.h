@@ -174,6 +174,8 @@ class DictionaryWordSelectActivity final : public Activity {
   void performTouchSelectionAction(int action);
   void drawTouchSelection() const;
   bool applyWordHoldAction_ = false;
+  // Fork: a new touch selection looks up on release, as before v2.0.0. See docs/custom-library-x4-pro.md.
+  bool lookupOnTouchRelease_ = false;
   bool touchDragLookup_ = false;
   bool touchDragHasMoved_ = false;
   int touchDragStartX_ = 0;

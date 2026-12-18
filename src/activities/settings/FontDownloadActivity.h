@@ -49,13 +49,14 @@ class FontDownloadActivity : public Activity {
   void loop() override;
   void render(RenderLock&&) override;
   bool preventAutoSleep() override {
-    return state_ == LOADING_MANIFEST || state_ == DOWNLOADING ||
-           // The download is synchronous and blocks the main loop until it
-           // completes, so activityManager.preventAutoSleep() is never polled
-           // during downloading.
-           state_ == COMPLETE || state_ == ERROR;
+    // The download is synchronous and blocks the main loop until it
+    // completes, so activityManager.preventAutoSleep() is never polled
+    // during downloading. Report COMPLETE/ERROR once to restart the idle timer.
+    const bool justFinished = state_ != polledState_ && (state_ == COMPLETE || state_ == ERROR);
+    polledState_ = state_;
+    return justFinished || skipLoopDelay();
   }
-  bool skipLoopDelay() override { return true; }
+  bool skipLoopDelay() override { return state_ == LOADING_MANIFEST || state_ == DOWNLOADING; }
 
  private:
   enum State {
@@ -90,6 +91,7 @@ class FontDownloadActivity : public Activity {
   };
 
   State state_ = WIFI_SELECTION;
+  State polledState_ = WIFI_SELECTION;
   ScreenTransitionRefresh screenTransitionRefresh_;
   FontInstaller fontInstaller_;
   ButtonNavigator buttonNavigator_;

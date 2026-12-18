@@ -60,19 +60,25 @@ ReaderActivity::EpubOpenResult ReaderActivity::loadEpub(const std::string& path)
   // indexing popup so it isn't a silent wait on the home screen. The cachePath/hash is known at
   // construction, so this check is valid before load(); a cached open loads in a blink -> no popup.
   const bool uncached = !Storage.exists((epub->getCachePath() + "/book.bin").c_str());
+  const bool skipCss =
+      result.readerSettings.hasSafeModeOverride || result.readerSettings.readerSettings.embeddedStyle == 0;
   if (uncached) {
     // The popup replaces the restored Quick Resume frame, so the reader must clean it.
     allowFastInitialRefresh = false;
     openingFeedback.showIndexing(renderer);
+  } else if (skipCss || CssParser(epub->getCachePath()).inspectCache() == CssParser::CacheStatus::Complete) {
+    // Fork: with every cache ready the book opens fast, so skip Loading as v1.6.1 did.
+    // See "Differences from upstream" in docs/custom-library-x4-pro.md.
+    // shortcut: a book.bin from an older cache version counts as ready and re-indexes without a notice;
+    // check its header here if that silent rebuild proves slow.
+    openingFeedback.finish();
   }
   if (openingFeedback.showIfPending(renderer)) allowFastInitialRefresh = false;
   // Lend the framebuffer's 48 KB for every EPUB load: even a cached book may
   // rebuild stale/missing CSS and need miniz's ~43 KB streaming workspace. The
   // panel keeps showing its last image, and the next activity redraws fully.
   GfxRenderer::FrameBufferLoan loan(renderer);
-  const bool loaded = epub->load(
-      true, result.readerSettings.hasSafeModeOverride || result.readerSettings.readerSettings.embeddedStyle == 0,
-      Epub::XLocationLoadMode::Immediate, true);
+  const bool loaded = epub->load(true, skipCss, Epub::XLocationLoadMode::Immediate, true);
   if (loaded) epub->ensureOptimizerImageIndex();
   loan.end();
   if (loaded && openingFeedback.showIfPending(renderer)) allowFastInitialRefresh = false;

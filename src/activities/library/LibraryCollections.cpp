@@ -17,7 +17,7 @@
 namespace fui = freeink::ui;
 
 namespace {
-constexpr fui::ActionId ACTION_COLLECTION = 3;
+constexpr fui::ActionId ACTION_COLLECTION = 5;  // Must differ from ACTION_DELETE (3).
 constexpr int COLLECTIONS_PER_PAGE = 4;
 constexpr int COLLECTION_COLUMNS = 2;
 constexpr int COLLECTION_GAP = 12;

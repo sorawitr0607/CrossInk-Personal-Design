@@ -149,8 +149,9 @@ bool ensureXtchSourceCache(const Xtc& xtc, const xtc::PageInfo& pageInfo, std::s
   const size_t colBytes = (pageInfo.height + 7) / 8;
   const size_t planeSize = (static_cast<size_t>(pageInfo.width) * pageInfo.height + 7) / 8;
   uint8_t rowsSinceYield = 0;
-  for (uint16_t bandY = 0; success && bandY < pageInfo.height; bandY += XTCH_SOURCE_BAND_ROWS) {
-    const uint16_t bandHeight = std::min<uint16_t>(XTCH_SOURCE_BAND_ROWS, pageInfo.height - bandY);
+  // 32-bit so bandY cannot wrap past a height near 65535 and loop forever.
+  for (uint32_t bandY = 0; success && bandY < pageInfo.height; bandY += XTCH_SOURCE_BAND_ROWS) {
+    const uint32_t bandHeight = std::min<uint32_t>(XTCH_SOURCE_BAND_ROWS, pageInfo.height - bandY);
     memset(band.get(), 0, rowBytes * XTCH_SOURCE_BAND_ROWS);
     const xtc::XtcError error = xtc.loadPageStreaming(
         0,
