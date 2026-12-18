@@ -1,7 +1,9 @@
 #include <algorithm>
 #include <cassert>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <initializer_list>
 #include <map>
 #include <set>
 #include <string>
@@ -57,21 +59,50 @@ struct StorageMock {
     return dir;
   }
 } Storage;
+// Mirrors the custom Library state that LibraryShelf.cpp's cover loader reads.
 struct LibraryActivity {
-  static constexpr int GRID_PAGE_SIZE = 6;
+  struct Row {
+    int row = -1;
+  };
+  struct BookCell {
+    int16_t row;
+    bool spine;
+  };
+  bool uiReady = true;
   int gridCoverWidth = 100, gridCoverHeight = 100;
   int gridPageStart = 0, loadedGridPageStart = -1, nextGridCoverRow = -1;
-  bool gridCoverAdded = false;
+  bool gridCoversChanged = false;
+  BookCell bookCells[8]{};
+  uint8_t visibleBookCount = 0;
+  Row rowScratch;
   int redraws = 0;
   std::vector<bool> covers;
   std::vector<int> attempted;
   bool gridEnabled() const { return true; }
-  int rowCount() const { return covers.size(); }
-  bool loadGridCover(int row) {
-    attempted.push_back(row);
-    return covers.at(row);
+  bool readBook(int row, Row& out) {
+    out.row = row;
+    return true;
+  }
+  bool prepareCover(const Row& book, int, int) {
+    attempted.push_back(book.row);
+    return covers.at(book.row);
   }
   void requestUpdate() { ++redraws; }
+  // Rendering lays out the visible cells; finished books on a shelf are spines.
+  void showPage(int start, int count, std::initializer_list<int> spines = {}) {
+    gridPageStart = start;
+    visibleBookCount = static_cast<uint8_t>(count);
+    for (int i = 0; i < count; ++i)
+      bookCells[i] = {static_cast<int16_t>(start + i),
+                      std::find(spines.begin(), spines.end(), start + i) != spines.end()};
+  }
+  // Same resets as LibraryActivity::moveBookPage().
+  void turnPage(int start, int count) {
+    showPage(start, count);
+    loadedGridPageStart = -1;
+    nextGridCoverRow = -1;
+    gridCoversChanged = false;
+  }
   void loadGridPageCovers();
 };
 // Percentage reads must not create an SD cache as a side effect.
@@ -141,6 +172,7 @@ int main() {
 
   LibraryActivity library;
   library.covers = {true, false, true, false, false, true, true, true};
+  library.showPage(0, 6);
   for (int i = 0; i < 5; ++i) {
     library.loadGridPageCovers();
     assert(library.redraws == 0);
@@ -149,22 +181,35 @@ int main() {
   assert(library.redraws == 1 && library.attempted.size() == 6);
   library.loadGridPageCovers();
   assert(library.redraws == 1 && library.attempted.size() == 6);
-  library.gridPageStart = 6;
-  library.nextGridCoverRow = -1;
+  library.turnPage(6, 2);
   library.loadGridPageCovers();
   library.loadGridPageCovers();
   assert(library.redraws == 2 && library.attempted.size() == 8);
+  // Nothing is prepared before the page has been drawn once.
+  LibraryActivity waiting;
+  waiting.covers = {true};
+  waiting.showPage(0, 1);
+  waiting.uiReady = false;
+  waiting.loadGridPageCovers();
+  assert(waiting.attempted.empty() && waiting.redraws == 0);
+  // Spines need no cover, but still count towards finishing the page.
+  LibraryActivity spines;
+  spines.covers = {true, true, true};
+  spines.showPage(0, 3, {1});
+  for (int i = 0; i < 3; ++i) spines.loadGridPageCovers();
+  assert(spines.attempted == std::vector<int>({0, 2}) && spines.redraws == 1 && spines.loadedGridPageStart == 0);
   LibraryActivity empty;
   empty.covers = {false, false};
+  empty.showPage(0, 2);
   empty.loadGridPageCovers();
   empty.loadGridPageCovers();
-  assert(empty.redraws == 0);
+  assert(empty.redraws == 0 && empty.loadedGridPageStart == 0);
   // A navigation change resets the pending redraw from the abandoned page.
   LibraryActivity changed;
   changed.covers = {true, true, true, true, true, true, false};
+  changed.showPage(0, 6);
   changed.loadGridPageCovers();
-  changed.gridPageStart = 6;
-  changed.nextGridCoverRow = -1;
+  changed.turnPage(6, 1);
   changed.loadGridPageCovers();
   assert(changed.redraws == 0 && changed.loadedGridPageStart == 6);
 }

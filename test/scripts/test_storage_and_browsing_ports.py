@@ -13,7 +13,8 @@ def function(path, signature):
 
 parts = [function('src/activities/reader/StatsBackup.cpp', signature) for signature in (
     'bool isStatsBackupFileName(', 'bool copyString(', 'int pruneBackups(')]
-parts += [function('src/activities/library/LibraryActivity.cpp', 'void LibraryActivity::loadGridPageCovers(')]
+# The custom Library keeps its cover loader with the shelf layout.
+parts += [function('src/activities/library/LibraryShelf.cpp', 'void LibraryActivity::loadGridPageCovers(')]
 parts += [function('src/activities/home/RecentBookProgress.cpp', signature) for signature in (
     'float loadEpubSizeProgressPercentFromCachePath(', 'float loadEpubProgressPercent(')]
 with tempfile.TemporaryDirectory(prefix='crossink-storage-browsing-') as tmp:
