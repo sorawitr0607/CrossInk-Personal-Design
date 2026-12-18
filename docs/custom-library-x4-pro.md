@@ -108,7 +108,7 @@ PSRAM is preferred and allocation failure falls back to fixed cover pages.
 ## Build and cloud download
 
 The `Custom Library for X4 Pro` GitHub Actions workflow uses Ubuntu 24.04 and
-Python 3.12. It runs on the
+Python 3.12. It runs on `main` (the custom Library's home branch), the
 `feat/library-collections-x4-pro` and `chore/merge-upstream-v2.0.0` branches or by manual dispatch. It checks the
 base and SDK, applies clang-format 21 to changed C++ files, runs native tests and
 cppcheck, checks the shared code with a C3 build, then builds `x4-pro` and the
