@@ -89,7 +89,8 @@ jobs:
         run: |
           set -euo pipefail
           cmake -S test -B build/library-native -DCMAKE_BUILD_TYPE=Release
-          cmake --build build/library-native --parallel 4
+          # -k: report every failing target in one run instead of stopping at the first.
+          cmake --build build/library-native --parallel 4 -- -k
           ctest --test-dir build/library-native --output-on-failure
 
       - uses: actions/cache@v4
