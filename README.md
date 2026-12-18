@@ -1,4 +1,17 @@
-> **This is a personal fork of [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader)** with a focus on improved fonts and minimal reading stats.
+> **This is a personal fork of [CrossInk](https://github.com/uxjulia/CrossInk)**, itself a fork of [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader). It adds an illustrated custom Library for the Xteink X4 Pro on top of CrossInk's improved fonts and minimal reading stats.
+
+## Custom Library (this fork)
+
+Current build: **`2.0.0-library.10`** for the **Xteink X4 Pro**, based on CrossInk `v2.0.0` (`d53849e`). Only the Library is changed; reading, Home, stats and Files behave as in CrossInk.
+
+- Series, Authors and SD Folders collections with stacked cover tiles and an All Books shortcut.
+- Shelf, Covers and List views for every sort, with seven grid sizes.
+- Shelf view shows finished books as spines. Each spine is sized to its title, and long titles wrap onto a second line.
+- Cozy Nook and Autumn Harvest themes with illustrated wallpaper, ornaments and status badges.
+- A Book Card for every book: cover, author, EPUB description, series and genre tags, and progress.
+- Assign a Library genre from the Book Card without modifying the EPUB.
+
+Build, download and install steps: [Custom Library for X4 Pro](docs/custom-library-x4-pro.md). Changes: [CHANGELOG](CHANGELOG.md).
 
 ### Supported Devices
 
@@ -23,6 +36,14 @@ My goal with this fork was to maintain the core Crosspoint firmware while integr
     <td align="center">
       <img src="./docs/images/reading-stats.jpg" alt="Reading Stats with custom front button mapping shown" /><br/>
       <em>Reading Stats with custom front button mapping shown</em>
+    </td>
+    <td align="center">
+      <img src="./docs/images/library-collections.png" alt="Custom Library: Series collections in the Cozy Nook theme" /><br/>
+      <em>Custom Library: Series collections (Cozy Nook)</em>
+    </td>
+    <td align="center">
+      <img src="./docs/images/library-shelf-spines.png" alt="Custom Library: Shelf view with finished-book spines in the Autumn Harvest theme" /><br/>
+      <em>Custom Library: Shelf with title-sized spines (Autumn Harvest)</em>
     </td>
   </tr>
 </table>
