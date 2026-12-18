@@ -115,9 +115,9 @@ cppcheck, checks the shared code with a C3 build, then builds `x4-pro` and the
 native X4 Pro simulator. Simulator checks use generated books in a temporary
 card and capture actual one-bit Library output; no personal books are included.
 
-Successful runs provide the `crossink-2.0.0-library.9-x4-pro` artifact containing:
+Successful runs provide the `crossink-2.0.0-library.10-x4-pro` artifact containing:
 
-- `firmware-x4-pro-v2.0.0-library.9.bin`: the X4 Pro application image.
+- `firmware-x4-pro-v2.0.0-library.10.bin`: the X4 Pro application image.
 - `SHA256SUMS.txt` and `manifest.json`: integrity and build provenance.
 - `source.patch`: the exact patch against the pinned base, including formatting
   applied during the build.
