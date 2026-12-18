@@ -30,5 +30,7 @@ target_include_directories(AssetDownloadTest PRIVATE stubs ${ASSET_I18N}
   ${REPO_ROOT}/lib/AssetCatalog ${REPO_ROOT}/lib/LanguageCache ${REPO_ROOT}/lib/Memory)
 target_compile_features(AssetDownloadTest PRIVATE cxx_std_20)
 target_compile_options(AssetDownloadTest PRIVATE -Wall -Wextra -Werror -Wno-deprecated-declarations -UNDEBUG)
+# GCC 13 format-truncation heuristics flag bounded log and path snprintf calls.
+target_compile_options(AssetDownloadTest PRIVATE $<$<CXX_COMPILER_ID:GNU>:-Wno-error=format-truncation>)
 target_link_libraries(AssetDownloadTest PRIVATE OpenSSL::Crypto)
 add_test(NAME AssetDownloadTest COMMAND AssetDownloadTest)
