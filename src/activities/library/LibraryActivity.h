@@ -127,7 +127,7 @@ class LibraryActivity final : public Activity {
   uint16_t recentIdentityRows[library::LibraryIndexFile::MAX_IDENTITY_LOOKUPS]{};
   // Touch header controls precede the book rows; button-only navigation visits books directly.
   static constexpr int CONTROL_COUNT = 8;
-  using UiApp = freeink::ui::FreeInkApp<48, 4>;
+  using UiApp = freeink::ui::FreeInkApp<48, 5>;  // One handler per ACTION_* id (5).
   freeink::ui::GfxRendererTarget uiTarget;
   UiApp app;
   SwipeDeleteRow swipeDelete;
