@@ -18,7 +18,8 @@ bool readEegoUid(char (&uid)[9]) {
     LOG_ERR("ABOUT", "Failed to read EEGO factory UID");
     return false;
   }
-  snprintf(uid, sizeof(uid), "%lu", static_cast<unsigned long>(value));
+  // The UID is 24-bit (at most 8 digits); the mask lets GCC prove it fits.
+  snprintf(uid, sizeof(uid), "%lu", static_cast<unsigned long>(value & 0xFFFFFFu));
   return true;
 #else
   return false;

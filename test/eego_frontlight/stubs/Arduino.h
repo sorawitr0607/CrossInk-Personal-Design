@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <cmath>  // the real Arduino.h provides powf/logf
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
