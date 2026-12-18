@@ -103,14 +103,16 @@ jobs:
             ~/.platformio/platforms
           key: ${{ runner.os }}-library-py3.12-pio6.1.19-${{ hashFiles('platformio.ini', 'platformio.local.example.ini') }}
 
-      - name: Check C++ defects
-        run: pio check -e default --fail-on-defect low --fail-on-defect medium --fail-on-defect high
-
+      # Before any ESP32 build or check: the platform runs pre-scripts in its own penv,
+      # and build_library_assets.py needs Pillow there.
       - name: Pin the platform Python environment
         run: |
           set -euo pipefail
           pio pkg install -e default -e x4-pro
           uv pip install --python ~/.platformio/penv/bin/python https://github.com/pioarduino/platformio-core/archive/refs/tags/v6.1.19.zip 'Pillow==13.0.0' 'resvg-py==0.5.0' 'fonttools==4.67.0' 'freetype-py==2.5.1' 'PyYAML==6.0.3'
+
+      - name: Check C++ defects
+        run: pio check -e default --fail-on-defect low --fail-on-defect medium --fail-on-defect high
 
       - name: Check the shared code on ESP32-C3
         run: |
